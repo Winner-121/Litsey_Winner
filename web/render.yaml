@@ -1,0 +1,13 @@
+# Render.com blueprint: Web Service with WebSocket support.
+services:
+  - type: web
+    name: life-in-arena
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22

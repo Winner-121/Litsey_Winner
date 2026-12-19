@@ -1,0 +1,9 @@
+node_modules/
+public/vendor/
+data/*.tmp
+*.log
+npm-debug.log*
+.DS_Store
+.eslintcache
+__pycache__/
+*.pyc
