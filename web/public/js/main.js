@@ -166,9 +166,9 @@ function onState(s) {
   }
   if (s.phase === 'prep' || s.phase === 'wave') {
     ui.setHudVisible(true);
-    if (['ov-lobby', 'ov-select', 'ov-menu', 'ov-end'].some((id) => !$(id).classList.contains('hidden'))) {
-      if ($('ov-end').classList.contains('hidden')) ui.hideOverlays();
-    }
+    // close the lobby/selection screens once the fight starts, but never the
+    // shop or the scoreboard the player may have open
+    for (const id of ['ov-lobby', 'ov-select', 'ov-menu']) $(id).classList.add('hidden');
     ui.updateHud(s, s.you);
   }
   // play fx
