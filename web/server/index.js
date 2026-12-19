@@ -1,6 +1,7 @@
 // Life in Arena — Web Edition server
 // Node >= 18. Serves the client and runs authoritative game rooms over WebSocket.
 import http from 'node:http';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -457,4 +458,14 @@ setInterval(() => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Life in Arena — web server listening on http://0.0.0.0:${PORT}`);
+  // print the addresses friends can actually type in
+  try {
+    const nets = os.networkInterfaces();
+    const lan = Object.values(nets).flat()
+      .filter((n) => n && n.family === 'IPv4' && !n.internal)
+      .map((n) => n.address);
+    for (const ip of lan) console.log(`  on your network:  http://${ip}:${PORT}`);
+    if (!lan.length) console.log('  (no LAN address found — use a tunnel or deploy it)');
+  } catch { /* ignore */ }
+  console.log('  share the room code, or send the invite link shown in the lobby');
 });
