@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Жизнь на арене — Web Edition</title>
+<link rel="stylesheet" href="/styles.css" />
+<link rel="icon" href="/favicon.svg" />
+<script type="importmap">
+{ "imports": { "three": "/vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="scene"></div>
+  <div id="labels"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hidden">
+    <div class="topbar">
+      <div class="round-badge"><span id="round-label">РАУНД</span><b id="round-num">1</b></div>
+      <div class="phase-info">
+        <div id="phase-name" class="phase-name">Подготовка</div>
+        <div class="timerbar"><i id="phase-fill"></i></div>
+        <div id="phase-timer" class="phase-timer">0:00</div>
+      </div>
+      <div class="wave-info"><span id="waves-left">0</span> <span data-i18n="enemiesLeft">врагов</span></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="btn-score" title="Tab">☰</button>
+      <button class="icon-btn" id="btn-help" title="F1">?</button>
+      <button class="icon-btn" id="btn-menu" title="Esc">⚙</button>
+    </div>
+
+    <div id="feed" class="feed"></div>
+
+    <!-- hero panel -->
+    <div class="hero-panel" id="hero-panel">
+      <div class="portrait" id="hero-portrait"><span id="hero-initial">?</span></div>
+      <div class="hero-info">
+        <div class="hero-name-row"><b id="hero-name">—</b><span class="lvl" id="hero-level">1</span></div>
+        <div class="bar hp"><i id="hp-fill"></i><span id="hp-text">0 / 0</span></div>
+        <div class="bar mp"><i id="mp-fill"></i><span id="mp-text">0 / 0</span></div>
+        <div class="bar xp"><i id="xp-fill"></i></div>
+        <div class="statline">
+          <span title="Урон">⚔ <b id="stat-dmg">0</b></span>
+          <span title="Броня">🛡 <b id="stat-armor">0</b></span>
+          <span title="Сила">С <b id="stat-str">0</b></span>
+          <span title="Ловкость">Л <b id="stat-agi">0</b></span>
+          <span title="Интеллект">И <b id="stat-int">0</b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- abilities + items -->
+    <div class="action-bar">
+      <div class="abilities" id="abilities"></div>
+      <div class="inventory" id="inventory"></div>
+    </div>
+
+    <!-- resources -->
+    <div class="resources">
+      <div class="res gold" title="Золото"><i>◈</i><b id="gold">0</b></div>
+      <div class="res lumber" title="Древесина"><i>❖</i><b id="lumber">0</b></div>
+      <button class="shop-btn" id="btn-shop">Магазин <kbd>B</kbd></button>
+    </div>
+    <div class="dead-banner hidden" id="dead-banner"></div>
+    <div class="hint" id="hint">Зажмите ЛКМ — идти к курсору · Q W E — умения · B — магазин · ПКМ — W</div>
+  </div>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div id="overlays">
+    <!-- main menu -->
+    <section class="overlay" id="ov-menu">
+      <div class="panel menu-panel">
+        <div class="title-wrap">
+          <h1>ЖИЗНЬ <span>НА АРЕНЕ</span></h1>
+          <div class="subtitle">Веб-версия · v2.7f · 6 игроков в браузере</div>
+        </div>
+        <div class="menu-body">
+          <label class="field">
+            <span data-i18n="yourName">Ваше имя</span>
+            <input id="name-input" maxlength="16" placeholder="Гладиатор" />
+          </label>
+          <button class="btn primary big" id="btn-create" data-i18n="createRoom">Создать игру</button>
+          <button class="btn big" id="btn-practice" data-i18n="practice">Тренировка с ботами</button>
+          <div class="divider"><span data-i18n="orJoin">или присоединиться</span></div>
+          <div class="join-row">
+            <input id="code-input" maxlength="4" placeholder="КОД" class="code-input" />
+            <button class="btn" id="btn-join" data-i18n="join">Войти</button>
+          </div>
+          <div class="menu-foot">
+            <button class="link" id="btn-lang">English</button>
+            <button class="link" id="btn-help2" data-i18n="howTo">Как играть</button>
+          </div>
+          <div class="legal">Фанатская веб-версия карты «Жизнь на арене» для Warcraft III. Ассеты оригинальные, движок собственный.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- lobby -->
+    <section class="overlay hidden" id="ov-lobby">
+      <div class="panel lobby-panel">
+        <h2 data-i18n="lobby">Лобби</h2>
+        <div class="code-row">
+          <span data-i18n="roomCode">Код комнаты</span>
+          <div class="room-code" id="room-code">----</div>
+          <button class="btn small" id="btn-copy">Копировать</button>
+        </div>
+        <div class="players-list" id="players-list"></div>
+        <div class="lobby-row" id="host-controls">
+          <label class="field inline"><span data-i18n="difficulty">Сложность</span>
+            <select id="difficulty">
+              <option value="easy">Легко</option>
+              <option value="normal" selected>Нормально</option>
+              <option value="hard">Экстрим</option>
+            </select>
+          </label>
+          <button class="btn small" id="btn-addbot" data-i18n="addBot">+ Бот</button>
+          <button class="btn primary" id="btn-pick" data-i18n="chooseHero">Выбор героя</button>
+        </div>
+        <div class="lobby-row">
+          <button class="btn primary big" id="btn-start" data-i18n="startGame">Начать игру</button>
+        </div>
+        <div class="share-hint" id="share-hint"></div>
+      </div>
+    </section>
+
+    <!-- hero select -->
+    <section class="overlay hidden" id="ov-select">
+      <div class="select-wrap">
+        <div class="select-head">
+          <h2 data-i18n="chooseHeroTitle">Выберите героя</h2>
+          <div class="select-timer" id="select-timer"></div>
+        </div>
+        <div class="taverns" id="taverns"></div>
+        <div class="select-foot">
+          <button class="btn" id="btn-random" data-i18n="randomHero">Случайный герой</button>
+          <button class="btn primary" id="btn-start2" data-i18n="startGame">Начать игру</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- shop -->
+    <section class="overlay dim hidden" id="ov-shop">
+      <div class="panel shop-panel">
+        <div class="shop-head"><h2 data-i18n="shop">Магазин</h2><button class="icon-btn" id="btn-shop-close">✕</button></div>
+        <div class="shop-grid" id="shop-grid"></div>
+        <div class="shop-note" id="shop-note" data-i18n="shopHint">Покупать можно рядом с фонтаном.</div>
+      </div>
+    </section>
+
+    <!-- scoreboard -->
+    <section class="overlay dim hidden" id="ov-score">
+      <div class="panel score-panel">
+        <h2 data-i18n="scoreboard">Таблица</h2>
+        <table class="score-table"><thead><tr>
+          <th>#</th><th data-i18n="player">Игрок</th><th data-i18n="hero">Герой</th><th data-i18n="level">Ур.</th>
+          <th data-i18n="kills">Убийства</th><th data-i18n="deaths">Смерти</th><th data-i18n="damage">Урон</th><th data-i18n="gold">Золото</th>
+        </tr></thead><tbody id="score-body"></tbody></table>
+      </div>
+    </section>
+
+    <!-- help -->
+    <section class="overlay dim hidden" id="ov-help">
+      <div class="panel help-panel">
+        <div class="shop-head"><h2 data-i18n="howTo">Как играть</h2><button class="icon-btn" id="btn-help-close">✕</button></div>
+        <div class="help-body">
+          <p><b>Зажмите левую кнопку мыши</b> — герой идёт к курсору (можно и стрелками). <b>Q / W / E</b> — умения в точку курсора, <b>ПКМ</b> — W, <b>B</b> — магазин, <b>1–6</b> — предметы, <b>Tab</b> — таблица, <b>Enter</b> — чат, <b>колесо</b> — зум.</p>
+          <p>Выживайте волнами врагов 20 раундов. Золото дают убийства, древесину — боссы и зачистка раунда. Герой воскресает через несколько секунд; если все герои мертвы одновременно — поражение.</p>
+          <p>Уровни дают очки умений: жмите <b>+</b> на панели умений. Книги и предметы покупаются у фонтана.</p>
+          <p>Хост настраивает сложность и может добавить ботов, чтобы играть неполной группой.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- pause / menu -->
+    <section class="overlay dim hidden" id="ov-ingame-menu">
+      <div class="panel small-panel">
+        <h2 data-i18n="menu">Меню</h2>
+        <div class="menu-actions">
+          <button class="btn" id="btn-resume" data-i18n="resume">Продолжить</button>
+          <button class="btn" id="btn-lang2">English / Русский</button>
+          <div class="code-small" id="menu-code"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- end screen -->
+    <section class="overlay hidden" id="ov-end">
+      <div class="panel end-panel">
+        <h1 id="end-title">ПОБЕДА</h1>
+        <div id="end-sub"></div>
+        <table class="score-table"><thead><tr>
+          <th>#</th><th data-i18n="player">Игрок</th><th data-i18n="hero">Герой</th><th data-i18n="level">Ур.</th><th data-i18n="kills">Убийства</th><th data-i18n="damage">Урон</th>
+        </tr></thead><tbody id="end-body"></tbody></table>
+        <div class="menu-actions">
+          <button class="btn primary" id="btn-restart" data-i18n="playAgain">Ещё раз</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- toast -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <!-- chat -->
+  <div id="chat-wrap" class="hidden">
+    <div id="chat-log"></div>
+    <input id="chat-input" maxlength="160" placeholder="Сообщение... (Enter — отправить, Esc — отмена)" />
+  </div>
+</div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
