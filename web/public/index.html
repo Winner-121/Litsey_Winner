@@ -25,6 +25,7 @@
         <div id="phase-timer" class="phase-timer">0:00</div>
       </div>
       <div class="wave-info"><span id="waves-left">0</span> <span data-i18n="enemiesLeft">врагов</span></div>
+      <div class="wave-title" id="wave-title"></div>
       <div class="spacer"></div>
       <button class="icon-btn" id="btn-score" title="Tab">☰</button>
       <button class="icon-btn" id="btn-help" title="F1">?</button>
@@ -32,6 +33,7 @@
     </div>
 
     <div id="feed" class="feed"></div>
+    <div id="wave-banner" class="wave-banner hidden"><b id="wave-banner-name"></b><span id="wave-banner-note"></span></div>
 
     <!-- hero panel -->
     <div class="hero-panel" id="hero-panel">
@@ -143,9 +145,13 @@
     <!-- shop -->
     <section class="overlay dim hidden" id="ov-shop">
       <div class="panel shop-panel">
-        <div class="shop-head"><h2 data-i18n="shop">Магазин</h2><button class="icon-btn" id="btn-shop-close">✕</button></div>
+        <div class="shop-head">
+          <h2 data-i18n="shop">Магазин</h2>
+          <div class="shop-status" id="shop-status"></div>
+          <button class="icon-btn" id="btn-shop-close">✕</button>
+        </div>
         <div class="shop-grid" id="shop-grid"></div>
-        <div class="shop-note" id="shop-note" data-i18n="shopHint">Покупать можно рядом с фонтаном.</div>
+        <div class="shop-note" id="shop-note" data-i18n="shopHint">Покупайте в любой момент — предметы сразу попадают в слоты.</div>
       </div>
     </section>
 
@@ -167,7 +173,8 @@
         <div class="help-body">
           <p><b>Зажмите левую кнопку мыши</b> — герой идёт к курсору (можно и стрелками). <b>Q / W / E</b> — умения в точку курсора, <b>ПКМ</b> — W, <b>B</b> — магазин, <b>1–6</b> — предметы, <b>Tab</b> — таблица, <b>Enter</b> — чат, <b>колесо</b> — зум.</p>
           <p>Выживайте волнами врагов 20 раундов. Золото дают убийства, древесину — боссы и зачистка раунда. Герой воскресает через несколько секунд; если все герои мертвы одновременно — поражение.</p>
-          <p>Уровни дают очки умений: жмите <b>+</b> на панели умений. Книги и предметы покупаются у фонтана.</p>
+          <p>Уровни дают очки умений: жмите <b>+</b> на панели умений. Магазин (<b>B</b>) открыт всегда — покупайте между волнами и во время боя.</p>
+          <p>Каждый раунд — свой отряд: имя волны и подсказка о её тактике видны сверху, за 24 секунды подготовки можно подготовиться.</p>
           <p>Хост настраивает сложность и может добавить ботов, чтобы играть неполной группой.</p>
         </div>
       </div>

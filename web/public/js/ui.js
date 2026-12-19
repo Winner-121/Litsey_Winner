@@ -57,6 +57,22 @@ export class UI {
     if (open) this.renderShop(this.lastShopState);
   }
 
+  waveBanner(name, note, boss = false) {
+    const el = $('wave-banner');
+    $('wave-banner-name').textContent = name || '';
+    $('wave-banner-note').textContent = note || '';
+    el.classList.toggle('boss', !!boss);
+    el.classList.remove('hidden', 'out');
+    el.style.animation = 'none';
+    void el.offsetWidth;           // restart the entrance animation
+    el.style.animation = '';
+    clearTimeout(this._bannerT);
+    this._bannerT = setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => el.classList.add('hidden'), 800);
+    }, 3000);
+  }
+
   toast(msg, ms = 2200) {
     const el = $('toast');
     el.textContent = msg;
@@ -156,21 +172,46 @@ export class UI {
   renderShop(you) {
     this.lastShopState = you;
     if (!you) return;
+    const gold = you.gold | 0;
+    const lumber = you.lumber | 0;
+    const items = you.items || [];
+    const free = items.filter((i) => !i).length;
+
+    $('shop-status').innerHTML =
+      `<span><b>${gold}</b> ◈</span><span><b>${lumber}</b> ❖</span><span>${t('slots')}: <b>${6 - free}</b>/6</span>`;
+
+    const sig = JSON.stringify([gold, lumber, free, items.map((i) => (i ? i.id + (i.charges || 1) : ''))]);
+    if (sig === this.lastShopSig) return;
+    this.lastShopSig = sig;
+
     const grid = $('shop-grid');
     grid.innerHTML = '';
     for (const id of SHOP_ORDER) {
       const it = ITEMS[id];
-      const cant = you.gold < it.price || (it.lumber || 0) > you.lumber;
-      const card = document.createElement('div');
-      card.className = 'item-card' + (cant ? ' cant' : '');
+      const hasCharges = items.some((i) => i && i.id === id && (i.charges || 1) < 5);
+      const reasons = [];
+      if (gold < it.price) reasons.push(t('needGold'));
+      if ((it.lumber || 0) > lumber) reasons.push(t('needLumber'));
+      if (!free && !(it.consumable && hasCharges)) reasons.push(t('noSlot'));
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'item-card' + (reasons.length ? ' cant' : '');
       card.innerHTML = `
         <div class="item-icon">${ITEM_GLYPH[it.icon] || '◈'}</div>
-        <div>
-          <div class="item-name">${L(it.name)}</div>
-          <div class="item-desc">${L(it.desc)}</div>
+        <div style="min-width:0">
+          <div class="item-name">${escapeHtml(L(it.name))}</div>
+          <div class="item-desc">${escapeHtml(L(it.desc))}</div>
           <div class="item-price">${it.price} ◈${it.lumber ? ` · ${it.lumber} ❖` : ''}</div>
-        </div>`;
-      if (!cant) card.onclick = () => { this.onBuy && this.onBuy(id); };
+        </div>
+        ${reasons.length ? `<span class="item-tag">${escapeHtml(reasons[0])}</span>` : ''}`;
+      // every card reacts: if it cannot be bought the click explains why
+      card.onclick = () => {
+        if (reasons.length) { this.toast(reasons[0]); return; }
+        card.classList.add('bought');
+        setTimeout(() => card.classList.remove('bought'), 360);
+        this.onBuy && this.onBuy(id);
+      };
       grid.appendChild(card);
     }
   }
@@ -181,6 +222,14 @@ export class UI {
     this.lastHud = [state, you];
     const H = you.heroId ? HEROES[you.heroId] : null;
     $('round-num').textContent = state.round || 1;
+    const wt = $('wave-title');
+    if (state.phase === 'prep' && state.nextWave) {
+      wt.innerHTML = `${t('nextWaveShort')} <b>${escapeHtml(L(state.nextWave))}</b>`;
+    } else if (state.waveName) {
+      wt.innerHTML = `<b>${escapeHtml(L(state.waveName))}</b>${state.waveNote ? ' · ' + escapeHtml(L(state.waveNote)) : ''}`;
+    } else {
+      wt.textContent = '';
+    }
     $('waves-left').textContent = state.left ?? 0;
     const phaseNames = { prep: t('phasePrep'), wave: t('phaseWave'), select: t('phaseSelect'), victory: t('phaseVictory'), defeat: t('phaseDefeat') };
     $('phase-name').textContent = phaseNames[state.phase] || '';

@@ -59,29 +59,169 @@ export const BOSSES = {
   megaSatyr:   { name: { ru: 'Мега-Босс: Адский сатир', en: 'Mega-Boss: Hell Satyr' }, hp: 14000, dmg: 80, armor: 12, speed: 6.0, range: 2.8, interval: 1.4, bounty: 600, lumber: 6, xp: 620, radius: 2.2, shape: 'satyr', color: '#d04040', boss: { slam: { every: 6, radius: 7.5, dmg: 95, stun: 0.7, kind: 'inferno' }, summon: { every: 10, unit: 'ghoul', count: 3 } } },
 };
 
-// Round-by-round wave tables. Round 20 is the final boss (victory).
+// ---------------------------------------------------------------------------
+// WAVES — every round is its own encounter: a named enemy host that enters from
+// a specific side of the arena, with its own creep mix and unit modifiers.
+// Anniversary pacing follows the map: bosses on 5 / 10 / 15 / 20.
+//
+//   from:  'north' | 'east' | 'west' | 'south' | 'corners' | 'ring'
+//   mods:  { hp, dmg, speed, armor, interval, bounty }  (multipliers / additions)
+// ---------------------------------------------------------------------------
 export const WAVE_TABLE = [
-  { creeps: [['spider', 8], ['quillboar', 4]] },
-  { creeps: [['quillboar', 8], ['spider', 5]] },
-  { creeps: [['centaur', 6], ['strongSpider', 4], ['spider', 4]] },
-  { creeps: [['troll', 5], ['archer', 3], ['skeleton', 3]] },
-  { boss: 'necromancer', creeps: [['skeleton', 2]] },
-  { creeps: [['murloc', 7], ['centaur', 5]] },
-  { creeps: [['spiderWarrior', 4], ['archer', 6], ['quillboar', 5]] },
-  { creeps: [['ghoul', 4], ['skeleton', 6], ['trollHealer', 2]] },
-  { creeps: [['satyr', 3], ['wolf', 3], ['troll', 5]] },
-  { boss: 'megaSatyr', creeps: [['satyr', 2], ['ghoul', 2]] },
-  { creeps: [['troll', 6], ['trollHealer', 2], ['archer', 5]] },
-  { creeps: [['golem', 4], ['spiderWarrior', 6]] },
-  { creeps: [['satyr', 6], ['wolf', 4]] },
-  { creeps: [['ghoul', 8], ['archer', 8], ['trollHealer', 3]] },
-  { boss: 'snakeQueen', creeps: [['murloc', 3]] },
-  { creeps: [['dragonid', 4], ['centaur', 6], ['crab', 2]] },
-  { creeps: [['golem', 4], ['satyr', 5]] },
-  { creeps: [['ghoul', 6], ['crab', 3], ['dragonid', 3]] },
-  { creeps: [['satyr', 5], ['golem', 4], ['wolf', 4], ['trollHealer', 3]] },
-  { boss: 'doomGuard', creeps: [['satyr', 2], ['ghoul', 2], ['megaSatyr', 1]], final: true },
+  {
+    name: { ru: 'Паучье гнездо', en: 'Spider Nest' },
+    note: { ru: 'мелкие и быстрые, с востока', en: 'small and fast, from the east' },
+    from: 'east',
+    creeps: [['spider', 9], ['strongSpider', 2]],
+  },
+  {
+    name: { ru: 'Гоблинский сброд', en: 'Goblin Rabble' },
+    note: { ru: 'взрывные заводные гоблины, с запада', en: 'explosive clockwork goblins, from the west' },
+    from: 'west',
+    creeps: [['quillboar', 10], ['spider', 4]],
+    mods: { speed: 1.1 },
+  },
+  {
+    name: { ru: 'Кентавры', en: 'Centaur Raiders' },
+    note: { ru: 'быстрый налёт с двух сторон', en: 'fast raiders from two sides' },
+    from: 'corners',
+    creeps: [['centaur', 8], ['strongSpider', 3]],
+    mods: { speed: 1.2 },
+  },
+  {
+    name: { ru: 'Тролли-охотники', en: 'Troll Hunters' },
+    note: { ru: 'много стрелков', en: 'heavy ranged fire' },
+    from: 'east',
+    creeps: [['troll', 4], ['archer', 6], ['skeleton', 3]],
+    mods: { interval: 0.9 },
+  },
+  {
+    name: { ru: 'Некромант', en: 'The Necromancer' },
+    note: { ru: 'БОСС: поднимает скелетов', en: 'BOSS: raises skeletons' },
+    boss: 'necromancer',
+    from: 'ring',
+    creeps: [['skeleton', 3]],
+  },
+  {
+    name: { ru: 'Мурлоки', en: 'Murloc Tide' },
+    note: { ru: 'толпа со всех сторон', en: 'a swarm from every side' },
+    from: 'ring',
+    creeps: [['murloc', 9], ['centaur', 3]],
+    mods: { hp: 0.9, speed: 1.05 },
+  },
+  {
+    name: { ru: 'Пауки-воины', en: 'Spider Warriors' },
+    note: { ru: 'бронированные, с юга', en: 'armoured, from the south' },
+    from: 'south',
+    creeps: [['spiderWarrior', 5], ['archer', 4]],
+    mods: { armor: 4 },
+  },
+  {
+    name: { ru: 'Поганище', en: 'The Dread Host' },
+    note: { ru: 'лекари держат строй', en: 'healers keep the line alive' },
+    from: 'north',
+    creeps: [['ghoul', 4], ['trollHealer', 2], ['skeleton', 5]],
+  },
+  {
+    name: { ru: 'Сатиры', en: 'Hell Satyrs' },
+    note: { ru: 'быстрый фланговый удар', en: 'fast flanking strike' },
+    from: 'corners',
+    creeps: [['satyr', 4], ['wolf', 3], ['troll', 3]],
+    mods: { speed: 1.15 },
+  },
+  {
+    name: { ru: 'Мега-Босс: Адский сатир', en: 'Mega-Boss: Hell Satyr' },
+    note: { ru: 'БОСС: не подходите вплотную', en: 'BOSS: do not stack up' },
+    boss: 'megaSatyr',
+    from: 'ring',
+    creeps: [['satyr', 2], ['ghoul', 2]],
+  },
+  {
+    name: { ru: 'Тролльский шаман', en: 'Troll Shaman' },
+    note: { ru: 'лечение и стрелы, с запада', en: 'healing and arrows, from the west' },
+    from: 'west',
+    creeps: [['troll', 5], ['trollHealer', 3], ['archer', 5]],
+    mods: { hp: 1.1 },
+  },
+  {
+    name: { ru: 'Каменные големы', en: 'Stone Golems' },
+    note: { ru: 'медленные, но толстые и в броне', en: 'slow, thick and armoured' },
+    from: 'north',
+    creeps: [['golem', 4], ['crab', 2]],
+    mods: { speed: 0.9, armor: 4 },
+  },
+  {
+    name: { ru: 'Волчья стая', en: 'Wolf Pack' },
+    note: { ru: 'очень быстрые, не стойте на месте', en: 'very fast, never stand still' },
+    from: 'corners',
+    creeps: [['wolf', 6], ['satyr', 2]],
+    mods: { speed: 1.25 },
+  },
+  {
+    name: { ru: 'Орда нежити', en: 'Undead Horde' },
+    note: { ru: 'огромная волна со всех сторон', en: 'a huge wave from every side' },
+    from: 'ring',
+    creeps: [['ghoul', 6], ['archer', 6], ['trollHealer', 3]],
+    mods: { hp: 0.95 },
+  },
+  {
+    name: { ru: 'Королева Змей', en: 'The Serpent Queen' },
+    note: { ru: 'БОСС: яд и мурлоки', en: 'BOSS: poison and murlocs' },
+    boss: 'snakeQueen',
+    from: 'east',
+    creeps: [['murloc', 4]],
+  },
+  {
+    name: { ru: 'Дракониды', en: 'Dragonkin' },
+    note: { ru: 'дальний огонь с двух сторон', en: 'long-range fire from two sides' },
+    from: 'east',
+    creeps: [['dragonid', 5], ['centaur', 5]],
+    mods: { interval: 0.85 },
+  },
+  {
+    name: { ru: 'Големы и сатиры', en: 'Golems and Satyrs' },
+    note: { ru: 'танки впереди, быстрые сзади', en: 'tanks in front, fast ones behind' },
+    from: 'north',
+    creeps: [['golem', 4], ['satyr', 4], ['wolf', 2]],
+  },
+  {
+    name: { ru: 'Поганище и хвататели', en: 'Dread and Graspers' },
+    note: { ru: 'тяжёлая броня, все стороны', en: 'heavy armour, every side' },
+    from: 'ring',
+    creeps: [['ghoul', 5], ['crab', 3], ['dragonid', 3]],
+    mods: { hp: 1.1 },
+  },
+  {
+    name: { ru: 'Последний рубеж', en: 'The Last Stand' },
+    note: { ru: 'все твари арены сразу', en: 'every beast of the arena at once' },
+    from: 'ring',
+    creeps: [['satyr', 4], ['golem', 3], ['wolf', 3], ['trollHealer', 3], ['ghoul', 4]],
+    mods: { hp: 1.05 },
+  },
+  {
+    name: { ru: 'Финальный босс: Дум-защитник', en: 'Final Boss: Doom Guard' },
+    note: { ru: 'БОСС: конец арены', en: 'BOSS: the end of the arena' },
+    boss: 'doomGuard',
+    from: 'ring',
+    creeps: [['satyr', 2], ['ghoul', 2]],
+    final: true,
+  },
 ];
+
+export const waveDef = (round) => WAVE_TABLE[Math.max(1, Math.min(ROUNDS, round)) - 1];
+
+// which spawn zones a wave enters from
+export function waveZones(from) {
+  const z = ARENA.spawnZones;
+  switch (from) {
+    case 'north': return [z[4]];
+    case 'east': return [z[3]];
+    case 'west': return [z[2]];
+    case 'south': return [z[0], z[1]];
+    case 'corners': return [z[0], z[1]];
+    default: return z;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // HEROES — 12 heroes in three taverns (Warrior / Rogue / Mage)

@@ -9,7 +9,8 @@
     "dev": "node --watch server/index.js",
     "sim": "node tools/simulate.js",
     "mapdata": "python3 tools/extract_map.py",
-    "test": "node test/client.smoke.mjs"
+    "test": "node test/client.smoke.mjs",
+    "preview": "node tools/render-preview.mjs docs"
   },
   "dependencies": {
     "three": "^0.187.0",

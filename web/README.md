@@ -4,6 +4,8 @@ A browser-playable, 6-player co-op port of the Warcraft III custom map
 **«Жизнь на арене» v2.7f** (*Life in Arena*) — the arena survival map from
 `Life_v2.7f.w3x` that ships in this repository.
 
+![the arena](docs/overview.png)
+
 Six friends (up to eight) pick a hero from the Warrior / Rogue / Mage taverns,
 hold a sand arena against twenty waves of jungle creeps, bosses and mega-bosses,
 and spend gold and lumber on gear between waves. Everything runs in a browser —
@@ -63,14 +65,21 @@ with AI bots. Late joiners drop into an ongoing match with a fresh hero.
 | **Q / W / E** | hero abilities (aimed at the cursor) |
 | **Right mouse** | ability `W` |
 | **1 – 6** | use inventory item |
-| **B** | shop (works near the fountain) |
+| **B** | shop (open any time) |
 | **Tab** | scoreboard · **Enter** chat · **wheel** zoom |
 | right-click an item slot | sell it (50 % back) |
 
-* **20 rounds.** Each round: ~24 s of preparation at the fountain, then a wave.
-  Every 5th round is a boss, round 10 is a mega-boss, round 20 is the final boss.
-* **Gold** comes from kills, **lumber** from bosses and from clearing a round
-  (the original map's own rule — see `war3mapSkin` strings in `data/mapdata.json`).
+* **20 rounds, 20 different fights.** Every round is its own enemy host with a
+  name, a direction it enters from and a trick to it — «Паучье гнездо» swarms
+  from the east, «Каменные големы» are slow and armoured, «Волчья стая» is
+  faster than you, «Тролльский шаман» brings healers. The name and a one-line
+  tactical hint are announced before the wave and stay in the top bar.
+  Rounds 5 / 10 / 15 / 20 are bosses (necromancer, mega-satyr, serpent queen,
+  doom guard).
+* **Gold** comes from kills, **lumber** from bosses and from clearing a round.
+* **The shop is always open** — press `B` mid-fight if you like. Unaffordable
+  cards stay clickable and tell you exactly what is missing (gold, lumber or a
+  free slot), so nothing fails silently. Right-click an inventory slot to sell.
 * **Levels** grant skill points: press the small **+** on an ability to rank it
   up (3 ranks each).
 * **Death** is temporary — you respawn at the fountain and spectate an ally
@@ -101,6 +110,15 @@ cannot run in a browser): the simulation itself — movement, auto-attacks,
 damage/armour formula, 12 hand-built heroes with 36 abilities, wave scaling,
 shop, XP curve, AI bots, networking.
 
+**Art.** Everything is procedural geometry shaded with PBR materials: a sand
+arena inside stone tiers with a 320-strong crowd, torch-lit walls, four gates, a
+winged fountain that doubles as the respawn point, market stalls, and twelve
+distinct heroes built from tapered limbs, pauldrons, helmets, crests, capes and
+per-class weapons. Smooth shading, real shadow mapping, sun + hemisphere + rim +
+camera fill lights and ACES tone mapping. `npm run preview` rasterises the scene
+in software to `docs/*.png` — that is how these screenshots (and the art itself)
+were reviewed without a browser.
+
 **Not used:** Blizzard's art. BLP textures and MDX models are copyrighted, so all
 units and scenery here are procedural three.js geometry and the map's terrain is
 not redistributed — the arena is an original layout inspired by the map.
@@ -120,6 +138,7 @@ web/
 │   ├─ js/main.js     networking, input, client-side prediction
 │   └─ js/i18n.js     Russian / English
 ├─ tools/simulate.js  headless balance simulator (bots play a full run)
+├─ tools/render-preview.mjs  software rasteriser: renders the real scene to PNG
 ├─ tools/extract_map.py  pulls the data above out of the unpacked .w3x
 └─ data/mapdata.json  extracted map data (provenance)
 ```
@@ -132,6 +151,7 @@ renders floating health bars, damage numbers and spell VFX.
 ## Development
 
 ```bash
+npm run preview           # software-render the scene to docs/*.png (no GPU needed)
 npm run sim 6 normal 42   # headless: 6 bots, normal difficulty, seed 42
 npm test                  # client smoke test in jsdom (no browser needed)
 npm run mapdata           # re-extract data/mapdata.json from ../Life_v2.7f

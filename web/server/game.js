@@ -1,7 +1,7 @@
 // Authoritative game simulation (runs on the server).
 import {
   ARENA, ROUNDS, PREP_TIME, FIRST_PREP, XP_TABLE, MAX_LEVEL, MAX_ABILITY_LEVEL,
-  CREEPS, BOSSES, WAVE_TABLE, HEROES, TAVERNS, ITEMS, DIFFICULTY, heroStats, ARMOR_REDUCE,
+  CREEPS, BOSSES, WAVE_TABLE, waveZones, HEROES, TAVERNS, ITEMS, DIFFICULTY, heroStats, ARMOR_REDUCE,
 } from '../shared/config.js';
 
 const TAU = Math.PI * 2;
@@ -284,9 +284,11 @@ export class Game {
     const p = this.players.get(id);
     const item = ITEMS[itemId];
     if (!p || !item) return { ok: false, reason: 'noItem' };
+    if (this.phase !== 'prep' && this.phase !== 'wave') return { ok: false, reason: 'phase' };
     const u = this.units.get(p.unitId);
     if (!u || u.dead) return { ok: false, reason: 'dead' };
-    if (dist(u, ARENA.fountain) > ARENA.shopRadius) return { ok: false, reason: 'far' };
+    // shopping is no longer tied to the fountain: the shop follows the hero so
+    // a purchase can never silently fail because you walked a few steps away
     if (p.gold < item.price) return { ok: false, reason: 'gold' };
     if ((item.lumber || 0) > p.lumber) return { ok: false, reason: 'lumber' };
     let slot = p.items.findIndex((i) => i === null);
@@ -306,10 +308,10 @@ export class Game {
 
   sell(id, slot) {
     const p = this.players.get(id);
-    if (!p || !p.items[slot]) return { ok: false };
+    if (!p || !p.items[slot]) return { ok: false, reason: 'empty' };
     const item = ITEMS[p.items[slot].id];
     const u = this.units.get(p.unitId);
-    if (!u || dist(u, ARENA.fountain) > ARENA.shopRadius) return { ok: false, reason: 'far' };
+    if (!u || u.dead) return { ok: false, reason: 'dead' };
     p.gold += Math.floor(item.price * 0.5);
     p.items[slot] = null;
     this.recalcHero(p, u);
@@ -712,21 +714,25 @@ export class Game {
     this.waveKilled = 0;
     this.waveTotal = 0;
     const def = WAVE_TABLE[this.round - 1];
-    const hpMult = (1 + 0.30 * (this.round - 1)) * this.diff.hp;
-    const dmgMult = (1 + 0.08 * (this.round - 1)) * this.diff.dmg;
+    const mod = def.mods || {};
+    this.waveName = def.name;
+    this.waveNote = def.note;
+    const hpMult = (1 + 0.30 * (this.round - 1)) * this.diff.hp * (mod.hp || 1);
+    const dmgMult = (1 + 0.08 * (this.round - 1)) * this.diff.dmg * (mod.dmg || 1);
+    const zones = waveZones(def.from);
     const playerCount = Math.max(1, this.players.size);
     const scaleCount = 1 + (playerCount - 1) * 0.25;
     this.wavePending = 0;
 
     const spawnWave = (unitId, count, boss = false, at = null, delay = 0, hpScale = 1) => {
       for (let i = 0; i < count; i++) {
-        const zone = at || pick(ARENA.spawnZones);
+        const zone = at || pick(zones);
         const x = clamp(zone.x + rnd(-7, 7), -ARENA.half + 3, ARENA.half - 3);
         const z = clamp(zone.z + rnd(-7, 7), -ARENA.half + 3, ARENA.half - 3);
         this.waveTotal++;
         this.wavePending++;
         const doSpawn = () => {
-          const cu = this.spawnCreep(unitId, x, z, hpMult * hpScale, dmgMult, boss);
+          const cu = this.spawnCreep(unitId, x, z, hpMult * hpScale, dmgMult, boss, false, mod);
           if (cu) this.roundHp += cu.maxHp;
           this.wavePending = Math.max(0, this.wavePending - 1);
         };
@@ -750,11 +756,12 @@ export class Game {
       spawnWave(id, Math.round(count * scaleCount), false, null, group * 3.5, escortMul);
       group++;
     }
+    this.events.push({ e: 'msg', key: 'waveTitle', args: { round: this.round, name: def.name, note: def.note, boss: !!def.boss } });
     this.events.push({ e: 'msg', key: 'waveStart', args: { round: this.round, count: this.waveTotal } });
     this.events.push({ e: 'phase', phase: 'wave', round: this.round });
   }
 
-  spawnCreep(defId, x, z, hpMult, dmgMult, isBoss = false, forceBoss = false) {
+  spawnCreep(defId, x, z, hpMult, dmgMult, isBoss = false, forceBoss = false, mod = null) {
     const def = isBoss ? BOSSES[defId] : CREEPS[defId];
     if (!def) return;
     const bossScale = isBoss ? (1 + 0.1 * (this.players.size - 1)) : 1;
@@ -762,8 +769,10 @@ export class Game {
       id: this.nextId++, kind: isBoss ? 'boss' : 'creep', defId, team: 'creeps',
       x, z, dir: Math.PI / 2,
       maxHp: Math.round(def.hp * (isBoss ? bossScale : hpMult)), hp: 0,
-      dmg: def.dmg * (isBoss ? (0.9 + 0.1 * this.players.size) * this.diff.dmg : dmgMult), armor: def.armor, speed: def.speed,
-      range: def.range, interval: def.interval * 1.45, radius: def.radius,
+      dmg: def.dmg * (isBoss ? (0.9 + 0.1 * this.players.size) * this.diff.dmg : dmgMult),
+      armor: def.armor + (!isBoss && mod && mod.armor ? mod.armor : 0),
+      speed: def.speed * (!isBoss && mod && mod.speed ? mod.speed : 1),
+      range: def.range, interval: def.interval * 1.45 * (!isBoss && mod && mod.interval ? mod.interval : 1), radius: def.radius,
       bounty: Math.round(def.bounty * (1 + 0.12 * (this.round - 1))), xp: Math.round(def.xp * (1 + 0.1 * (this.round - 1))),
       lumber: def.lumber || 0,
       atkTimer: rnd(0, 1), targetId: 0, buffs: [], dots: [], dead: false, stunUntil: 0,
@@ -1033,6 +1042,11 @@ export class Game {
     this.round++;
     this.phase = 'prep';
     this.phaseEnd = this.time + PREP_TIME;
+    // announce what is coming so players can prepare for it
+    const next = WAVE_TABLE[this.round - 1];
+    if (next) {
+      this.events.push({ e: 'msg', key: 'nextWave', args: { round: this.round, name: next.name, note: next.note } });
+    }
     this.events.push({ e: 'phase', phase: 'prep', round: this.round });
     // teleport heroes to fountain for the prep phase
     for (const p of this.players.values()) {
@@ -1152,6 +1166,9 @@ export class Game {
       phase: this.phase,
       phaseEnd: r2(this.phaseEnd),
       round: this.round,
+      waveName: this.waveName || null,
+      waveNote: this.waveNote || null,
+      nextWave: this.phase === 'prep' && WAVE_TABLE[this.round - 1] ? WAVE_TABLE[this.round - 1].name : null,
       waves: this.waveTotal,
       left: [...this.units.values()].filter((u) => u.team === 'creeps' && !u.dead).length,
     };

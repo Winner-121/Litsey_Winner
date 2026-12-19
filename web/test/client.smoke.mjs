@@ -138,7 +138,7 @@ check('start button sends start', sent.some((m) => m.t === 'start'));
 const unit = (i, k, def, x, z, extra = {}) => ({ i, k, def, x, z, d: 0, hp: 500, mhp: 500, mp: 50, mmp: 100, dead: 0, ...extra });
 const you = {
   heroId: 'archer', gold: 320, lumber: 4, level: 2, xp: 40, xpNext: 120, skillPoints: 1,
-  abilityLevels: [1, 0, 0], items: ['claws'], stats: { dmg: 24, armor: 3.2, str: 18, agi: 23, int: 15 },
+  abilityLevels: [1, 0, 0], items: [null, { id: 'claws', charges: 1 }, null, null, null, null], stats: { dmg: 24, armor: 3.2, str: 18, agi: 23, int: 15 },
   cds: [0, 0, 0], kills: 3, deaths: 0, dmgDone: 640, dead: false, respawnIn: 0,
   hero: { hp: 480, maxHp: 520, mp: 70, maxMp: 100, speed: 12 },
 };
@@ -170,6 +170,17 @@ tick(2);
 check('B opens the shop', !$('ov-shop').classList.contains('hidden'));
 const shopCards = $('shop-grid').children.length;
 check('shop renders items', shopCards > 0, shopCards + ' items');
+const buyable = [...$('shop-grid').children].filter((c) => !c.classList.contains('cant'));
+buyable[0].click();
+tick(1);
+check('clicking an item card sends buy', sent.some((m) => m.t === 'buy'), JSON.stringify(sent.filter((m) => m.t === 'buy').pop()));
+const locked = [...$('shop-grid').children].filter((c) => c.classList.contains('cant'));
+if (locked.length) {
+  locked[0].click();
+  tick(1);
+  check('unaffordable card explains why', $('toast').classList.contains('hidden') === false && $('toast').textContent.length > 0, $('toast').textContent);
+check('shop status shows gold/lumber/slots', /320/.test($('shop-status').textContent) && /Slots/.test($('shop-status').textContent), $('shop-status').textContent);
+}
 key('keydown', 'Escape', 'Escape');
 tick(2);
 

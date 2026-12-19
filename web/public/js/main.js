@@ -124,6 +124,7 @@ function handleMessage(m) {
         noRoom: t('noRoom'), full: t('full'), rejoinFailed: t('rejoinFailed'),
         buy_gold: t('errGold'), buy_lumber: t('errLumber'), buy_full: t('errFull'),
         buy_dead: t('errDead'), buy_far: t('errFar'), buy_noItem: t('errNoItem'),
+        buy_phase: t('errPhase'), sell_empty: t('errNoItem'), sell_dead: t('errDead'), sell_fail: t('errNoItem'),
         cast_mana: t('noMana'), cast_cooldown: t('onCooldown'), cast_locked: t('abilityLocked'),
         cast_dead: t('errDead'), use_fail: t('errNoItem'),
       };
@@ -217,6 +218,7 @@ function handleEvent(e, s) {
       if (a.item) a.item = L(a.item);
       if (a.ability) a.ability = L(a.ability);
       if (a.name && a.name.ru) a.name = L(a.name);
+      if (a.note && a.note.ru) a.note = L(a.note);
       for (const k of Object.keys(a)) if (typeof a[k] === 'string') a[k] = escapeHtml(a[k]);
       const key = e.key;
       let cls = '';
@@ -224,6 +226,8 @@ function handleEvent(e, s) {
       if (['victory', 'waveCleared', 'levelUp'].includes(key)) cls = 'good';
       if (['defeat', 'heroDied'].includes(key)) cls = 'bad';
       ui.addFeed(highlight(t(key, a)), cls);
+      if (key === 'waveTitle') ui.waveBanner(a.name, a.note, !!a.boss);
+      if (key === 'bossSpawn' && s.waveName) ui.waveBanner(L(s.waveName), '', true);
       break;
     }
     case 'attack':

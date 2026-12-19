@@ -187,17 +187,38 @@ input:focus,select:focus{border-color:var(--gold-dim)}
 .hc-taken{position:absolute;top:8px;right:8px;font-size:10px;color:#ffb0a0}
 .select-foot{display:flex;justify-content:flex-end;gap:10px}
 
-.shop-panel{width:min(96vw,900px)}
-.shop-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.shop-panel{width:min(96vw,940px);max-height:88vh;display:flex;flex-direction:column}
+.shop-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
 .shop-head h2{margin:0}
-.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px}
-.item-card{display:flex;gap:10px;border:1px solid var(--line);border-radius:9px;padding:9px;background:#14100c;cursor:pointer;transition:.12s}
-.item-card:hover{border-color:var(--gold-dim);background:#1b1611}
-.item-card.cant{opacity:.45;cursor:not-allowed}
-.item-icon{width:34px;height:34px;border-radius:6px;background:#241c12;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-.item-name{font-size:13px;font-weight:bold}
-.item-desc{font-size:11px;color:#948773;line-height:1.3;margin-top:2px}
-.item-price{font-size:12px;color:var(--gold);margin-top:4px}
+.shop-status{font-size:12px;color:#c8b48c;letter-spacing:.02em;display:flex;gap:14px;flex:1;justify-content:center}
+.shop-status b{color:var(--gold)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:10px;overflow:auto;padding-right:4px}
+.wave-title{position:absolute;left:50%;top:58px;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:#c8b48c;white-space:nowrap;text-shadow:0 2px 8px #000;pointer-events:none}
+.wave-title b{color:#ffdc8a;font-weight:600}
+.wave-banner{position:absolute;left:50%;top:26%;transform:translate(-50%,0);text-align:center;pointer-events:none;
+  animation:waveIn .5s cubic-bezier(.2,.9,.25,1);text-shadow:0 4px 24px #000,0 0 40px rgba(255,180,80,.25)}
+.wave-banner b{display:block;font-size:clamp(22px,4.2vw,46px);letter-spacing:.06em;color:#ffe2a0;font-weight:800}
+.wave-banner span{display:block;margin-top:6px;font-size:clamp(12px,1.4vw,16px);color:#d8c6a4;letter-spacing:.08em}
+.wave-banner.boss b{color:#ff8a6a;text-shadow:0 4px 26px #000,0 0 46px rgba(255,60,30,.45)}
+@keyframes waveIn{0%{opacity:0;transform:translate(-50%,-14px) scale(.94)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.wave-banner.out{animation:waveOut .8s ease-in forwards}
+@keyframes waveOut{to{opacity:0;transform:translate(-50%,-10px)}}
+.item-card{display:flex;gap:11px;border:1px solid var(--line);border-radius:11px;padding:10px;background:linear-gradient(160deg,#171209,#100d09);
+  cursor:pointer;transition:transform .1s,border-color .12s,background .12s;text-align:left;color:inherit;font:inherit;position:relative;overflow:hidden}
+.item-card:hover{transform:translateY(-1px);border-color:var(--gold-dim);background:linear-gradient(160deg,#1f1810,#141009)}
+.item-card:active{transform:scale(.985)}
+.item-card.cant{opacity:.55;cursor:help}
+.item-card.cant:hover{opacity:.8}
+.item-card.cant .item-price{color:#8a6a5a}
+.item-card.bought{animation:buyFlash .35s ease-out}
+@keyframes buyFlash{0%{box-shadow:0 0 0 0 rgba(255,214,120,.75);border-color:#ffd678}100%{box-shadow:0 0 0 14px rgba(255,214,120,0)}}
+.item-icon{width:40px;height:40px;border-radius:9px;background:radial-gradient(circle at 35% 30%,#3a2c18,#1d150c);border:1px solid #4a3a22;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.item-name{font-size:13px;font-weight:bold;color:#f2e4c8}
+.item-desc{font-size:11px;color:#948773;line-height:1.32;margin-top:3px}
+.item-price{font-size:12px;color:var(--gold);margin-top:6px;font-weight:bold}
+.item-tag{position:absolute;top:8px;right:8px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;
+  color:#e08a6a;background:rgba(60,20,10,.75);border:1px solid #6a3324;border-radius:5px;padding:2px 5px}
 .shop-note{font-size:12px;color:var(--muted);margin-top:12px}
 
 .score-panel{width:min(94vw,780px)}

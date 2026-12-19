@@ -6,7 +6,7 @@ Warcraft III custom map archive + a browser port of it.
 |---|---|
 | `Life_v2.7f.zip` | the original upload: **«Жизнь на арене» v2.7f** (*Life in Arena*), a Russian arena-survival map |
 | `Life_v2.7f/` | the unpacked `.w3x` contents (file names were lost in unpacking, extensions kept) |
-| `web/` | **playable web port** — 6-player co-op arena survival in the browser, no WC3 install needed |
+| `web/` | **playable web port** — 6-player co-op arena survival in the browser, no WC3 install needed (screenshots in `web/docs/`) |
 
 ## Play it
 
@@ -20,6 +20,8 @@ Press **Тренировка с ботами** for a solo game with bots, or **�
 open a lobby and invite friends with the room code / link. Full instructions
 (LAN play, tunnels, Docker, Render), controls and a fidelity breakdown are in
 [`web/README.md`](web/README.md).
+
+![the arena](web/docs/overview.png)
 
 The port keeps the map's content — 43 extracted hero units, creep and boss
 roster with their real HP/bounty numbers, the gold-from-kills and

@@ -397,9 +397,11 @@ function handle(ws, m) {
       if (!r.ok) sendErr(ws, 'buy_' + (r.reason || 'fail'));
       break;
     }
-    case 'sell':
-      game.sell(playerId, m.slot | 0);
+    case 'sell': {
+      const r = game.sell(playerId, m.slot | 0);
+      if (!r.ok) sendErr(ws, 'sell_' + (r.reason || 'fail'));
       break;
+    }
     case 'use': {
       const r = game.useItem(playerId, m.slot | 0);
       if (!r.ok) sendErr(ws, 'use_fail');
