@@ -164,6 +164,9 @@ function onState(s) {
     onPhaseChange(s.phase, s);
     S.phase = s.phase;
   }
+  if (s.phase === 'select') {
+    ui.renderHeroSelect({ ...S.room, players: s.score, youId: S.id });
+  }
   if (s.phase === 'prep' || s.phase === 'wave') {
     ui.setHudVisible(true);
     // close the lobby/selection screens once the fight starts, but never the

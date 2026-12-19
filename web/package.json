@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Browser port of the Warcraft III custom map 'Жизнь на арене' (Life in Arena) — 6-player co-op arena survival.",
+  "description": "Browser port of the WC3 map \"Жизнь на арене v2.7f\" — 6-8 player co-op arena survival.",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "sim": "node tools/simulate.js",
-    "mapdata": "python3 tools/extract_map.py"
+    "mapdata": "python3 tools/extract_map.py",
+    "test": "node test/client.smoke.mjs"
   },
   "dependencies": {
     "three": "^0.187.0",

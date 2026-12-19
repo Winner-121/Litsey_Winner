@@ -543,7 +543,7 @@ export class World {
       case 'beastmaster': return this._humanoid({ skin: 0xc8a878, cloth: 0x6a4a2a, height: 1.3, weapon: 'axe' });
       case 'doom': return this._humanoid({ skin: 0x8a3a2a, cloth: 0x3a1a12, height: 1.45, weapon: 'sword', helm: true });
       case 'ghoul': return this._humanoid({ skin: 0xb0a890, cloth: 0x4a4438, height: 1.05, weapon: 'dagger' });
-      default: return this._humanoid({ skin: 0xc0a080, cloth: color, height: 1.0, weapon: 'sword' });
+      default: return this._humanoid({ skin: 0xc0a080, cloth: color || 0x666666, height: 1.0, weapon: 'sword' });
     }
   }
 
@@ -560,7 +560,7 @@ export class World {
     group.add(shadow);
     // team ring for heroes
     if (rec.k === 'h') {
-      const ringColor = [0x4a8fe0, 0xe05a4a, 0x7ad06a, 0xd0a04a, 0xa06ad0, 0x40c0c0, 0xe080c0, 0xc8c8c8][rec.c % 8];
+      const ringColor = [0x4a8fe0, 0xe05a4a, 0x7ad06a, 0xd0a04a, 0xa06ad0, 0x40c0c0, 0xe080c0, 0xc8c8c8][(rec.c || 0) % 8];
       const ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.35, 22),
         new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.65, side: THREE.DoubleSide }));
       ring.rotation.x = -Math.PI / 2;

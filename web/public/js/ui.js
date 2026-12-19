@@ -33,6 +33,10 @@ export class UI {
     $('btn-shop-close').onclick = () => show('ov-shop', false);
     window.addEventListener('langchange', () => {
       applyStaticText();
+      // dynamic text is rebuilt from the last data we rendered
+      if (this.lastHud) this.updateHud(this.lastHud[0], this.lastHud[1]);
+      if (this.lastLobby) this.renderLobby(this.lastLobby);
+      this.lastSelectSig = '';
       if (this.lastHeroState) this.renderHeroSelect(this.lastHeroState);
       if (this.lastShopState) this.renderShop(this.lastShopState);
     });
@@ -67,6 +71,16 @@ export class UI {
   renderHeroSelect(room) {
     this.lastHeroState = room;
     const wrap = $('taverns');
+    // header buttons first: the host can start whenever they like (the server
+    // hands random heroes to anyone who has not picked, and bots never pick)
+    const startBtn = $('btn-start2');
+    const players = room.players || [];
+    startBtn.style.display = room.hostId === room.youId ? '' : 'none';
+    startBtn.disabled = false;
+    startBtn.textContent = `${t('startGame')} (${players.filter((p) => p.heroId).length}/${players.length})`;
+    const sig = JSON.stringify([room.hostId, room.youId, players.map((p) => p.heroId || ''), players.map((p) => p.name)]);
+    if (sig === this.lastSelectSig) return;
+    this.lastSelectSig = sig;
     const takenBy = new Map();
     for (const p of room.players || []) if (p.heroId) takenBy.set(p.heroId, p);
     wrap.innerHTML = '';
@@ -104,17 +118,11 @@ export class UI {
       wrap.appendChild(col);
     }
     $('btn-random').onclick = () => this.onRandom && this.onRandom();
-    const startBtn = $('btn-start2');
-    const isHost = room.hostId === room.youId;
-    startBtn.style.display = isHost ? '' : 'none';
-    const picked = (room.players || []).filter((p) => p.heroId).length;
-    const total = (room.players || []).length;
-    startBtn.textContent = `${t('startGame')} (${picked}/${total})`;
-    startBtn.disabled = picked < total;
   }
 
   // ------------------------------------------------------------------ lobby
   renderLobby(room) {
+    this.lastLobby = room;
     this.lastLobby = room;
     $('room-code').textContent = room.code || '----';
     const list = $('players-list');
@@ -170,6 +178,7 @@ export class UI {
   // -------------------------------------------------------------------- HUD
   updateHud(state, you, isHost) {
     if (!state || !you) return;
+    this.lastHud = [state, you];
     const H = you.heroId ? HEROES[you.heroId] : null;
     $('round-num').textContent = state.round || 1;
     $('waves-left').textContent = state.left ?? 0;
@@ -214,6 +223,8 @@ export class UI {
 
     this.renderAbilities(H, you);
     this.renderInventory(you);
+    // keep the last known shop state so the panel is filled the instant it opens
+    this.lastShopState = you;
     if (!$('ov-shop').classList.contains('hidden')) this.renderShop(you);
   }
 

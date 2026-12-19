@@ -133,9 +133,16 @@ renders floating health bars, damage numbers and spell VFX.
 
 ```bash
 npm run sim 6 normal 42   # headless: 6 bots, normal difficulty, seed 42
+npm test                  # client smoke test in jsdom (no browser needed)
 npm run mapdata           # re-extract data/mapdata.json from ../Life_v2.7f
-npx eslint server shared public/js
+npx eslint server shared public/js test
 ```
+
+`npm test` boots the real client — index.html, HUD, taverns, shop, scoreboard,
+chat, the three.js scene and the frame loop — inside jsdom with a stubbed WebGL
+renderer, then drives it with synthetic server messages. Since there is no
+browser in CI, it is the fastest way to catch broken DOM ids, changed protocol
+fields or renderer API mistakes.
 
 The simulator prints per-round clear times, wave HP and group DPS, which is how
 the difficulty curve was tuned. Bots (no kiting, no potions) typically reach
